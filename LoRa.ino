@@ -1,5 +1,6 @@
 #define LORA_LINE_MAX 128                    // Longest raw line we accept from the Heltec
 
+const char lora_waiting[LORA_MSG_SIZE] = "Waiting...";
 char lora_msg[LORA_MSG_SIZE] = "";           // Latest message text, always null-terminated
 char lora_line[LORA_LINE_MAX];               // Line currently being received
 size_t lora_line_len = 0;
@@ -48,5 +49,9 @@ bool LoRaHandleLine(const char* line) {
 
 // Latest message received, or "" if none yet.
 const char* LoRaGetMessage() {
-  return lora_msg;
+    if (lora_msg[0] == '\0') {
+    return lora_waiting;
+  } else {
+    return lora_msg;
+  }
 }

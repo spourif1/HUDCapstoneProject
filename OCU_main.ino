@@ -1,10 +1,9 @@
 int EngineRPM = 0;
 int prev_RPM = 0;
 float Speed = 0.0;
+char* LoRa_MSG
 
 // Hall effect pin: 7
-
-const char* LORA_MSG = "Sample LORA Message"; // 19 Characters is MAX
 
 packet pkt = {};
 float pitch = 0.0;
@@ -24,6 +23,7 @@ void loop() {
   IMUSampleHandler(pitch, roll, yaw);
   LoRaPoll();
   // need to handle wifi send
-  PackageData(EngineRPM, 0, 0, 0, 0, 0, 0, LoRaGetMessage(), pkt); // EngineRPM, Speed, Pitch, Roll, Yaw, Lat, Long, LoRa, Packet
+  LoRa_MSG = LoRaGetMessage();
+  PackageData(EngineRPM, 0, 0, 0, 0, 0, 0, LoRa_MSG, pkt); // EngineRPM, Speed, Pitch, Roll, Yaw, Lat, Long, LoRa, Packet
   WiFiSend(pkt);
 }
