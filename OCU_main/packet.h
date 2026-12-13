@@ -34,6 +34,10 @@ typedef struct
     float pitch;
     float roll;
 
+    float accel_x;
+    float accel_y;
+    float accel_z;
+
     float latitude;
     float longitude;
 
