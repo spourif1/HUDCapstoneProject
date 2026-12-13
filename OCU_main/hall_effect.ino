@@ -19,9 +19,9 @@
 // Additional Comments:
 // 
 //////////////////////////////////////////////////////////////////////////////////
-
-const int hl_efct_dio_pin_eng = 7; // Engine
-const int hl_efct_dio_pin_drv = 8; // Driveshaft
+#include "ocu.h"
+const int hl_efct_dio_pin_eng = 22; // Engine
+const int hl_efct_dio_pin_drv = 23; // Driveshaft
 
 int hl_efct_in;
 int prev_hl_efct_in;
@@ -37,7 +37,7 @@ const int SEC_TO_MIN = 60;
 void HandleHallEffectSetup ()
 {
   Serial.begin(9600);
-  pinMode(hl_efct_dio_pin, INPUT_PULLUP);
+  pinMode(hl_efct_dio_pin_eng, INPUT_PULLUP);
 
   start_time = millis();
 }
@@ -47,7 +47,7 @@ int HallEffectSampleEngine() {
 
   if (current_time_ms - start_time < time_interval) {
     prev_hl_efct_in = hl_efct_in;
-    hl_efct_in = digitalRead(hl_efct_dio_pin);
+    hl_efct_in = digitalRead(hl_efct_dio_pin_eng);
     if (hl_efct_in == LOW && prev_hl_efct_in == HIGH)
     {
       total_lw_samples++;
@@ -66,6 +66,7 @@ int HallEffectSampleEngine() {
 }
 
 int HallEffectSampleDriveshaftToSpeed() {
+  return 0;
   // needs help
 }
 

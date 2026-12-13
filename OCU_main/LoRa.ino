@@ -1,3 +1,4 @@
+#include "ocu.h"
 #define LORA_LINE_MAX 128                    // Longest raw line we accept from the Heltec
 
 const char lora_waiting[LORA_MSG_SIZE] = "Waiting...";

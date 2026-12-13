@@ -1,0 +1,40 @@
+#include "ocu.h"
+
+int EngineRPM = 0;
+int prev_RPM = 0;
+float Speed = 0.0;
+const char* LoRa_MSG = "";
+
+// Hall effect pin: 7
+
+packet pkt = {};
+float pitch = 0.0;
+float roll = 0.0;
+float yaw = 0.0;
+
+const unsigned long SEND_INTERVAL_MS = 50;   // 20 packets per second
+unsigned long last_send_ms = 0;
+
+void setup() {
+  HandleHallEffectSetup();
+  WiFiSetup();
+  LoRaSetup();
+
+  Serial.print("Packet size: ");   // Should match sizeof(packet) on the receiver
+  Serial.println(sizeof(packet));
+}
+
+void loop() {
+  EngineRPM = HallEffectSampleEngine();
+  Speed = HallEffectSampleDriveshaftToSpeed();
+  IMUSampleHandler(pitch, roll, yaw);
+  LoRaPoll();
+
+  // Package and send at a fixed rate instead of every loop
+  if (millis() - last_send_ms >= SEND_INTERVAL_MS) {
+    last_send_ms = millis();
+    LoRa_MSG = LoRaGetMessage();
+    PackageData(EngineRPM, 0, 0, 0, 0, 0, 0, LoRa_MSG, pkt); // EngineRPM, Speed, Pitch, Roll, Yaw, Lat, Long, LoRa, Packet
+    WiFiSend(pkt);
+  }
+}

@@ -33,7 +33,6 @@ typedef struct
     float vehicle_speed;
     float pitch;
     float roll;
-    float yaw;
 
     float latitude;
     float longitude;
