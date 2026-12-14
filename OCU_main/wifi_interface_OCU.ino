@@ -47,9 +47,7 @@ void PackageData(uint16_t engine_rpm,
                  float pitch,
                  float roll,
                  float yaw,
-                 float accel_x,
-                 float accel_y,
-                 float accel_z,
+                 float GForce,
                  float latitude,
                  float longitude,
                  const char* lora_message,
@@ -67,9 +65,7 @@ void PackageData(uint16_t engine_rpm,
   pkt.pitch = pitch;
   pkt.roll = roll;
 
-  pkt.accel_x = accel_x;
-  pkt.accel_y = accel_y;
-  pkt.accel_z = accel_z;
+  pkt.GForce = GForce;
 
   pkt.latitude = latitude; // Will be zero for now
   pkt.longitude = longitude;

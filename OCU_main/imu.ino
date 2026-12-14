@@ -1,3 +1,4 @@
+#include "ocu.h"
 #include <Arduino.h>
 #include <Wire.h>
 #include <Adafruit_Sensor.h>
@@ -222,5 +223,95 @@ int16_t combineBytes(uint8_t low, uint8_t high)
 // Retrieve and store all IMU measurements
 void IMUSampleHandler(float& pitch, float& roll, float& yaw, float& accel_x, float& accel_y, float& accel_z)
 {
+    if (!imuInitialized) {
+        imuData.valid = false;
+        return;
+    }
 
+    IMUData& data = imuData;
+
+    uint8_t raw1[24];
+    uint8_t raw2[27];
+
+    // Read accelerometer, magnetometer,
+    // gyroscope and orientation (0x08 to 0x1F)
+    if (!IMURead(0x08, 24, raw1)) {
+        data.valid = false;
+        data.errorCount++;
+        IMURecover();
+        return;
+    }
+
+    // Read quaternion, linear acceleration,
+    // gravity, temperature and diagnostics (0x20 to 0x3A)
+    if (!IMURead(0x20, 27, raw2)) {
+        data.valid = false;
+        data.errorCount++;
+        IMURecover();
+        return;
+    }
+
+    // Accelerometer
+    data.accelX = combineBytes(raw1[0], raw1[1]) / 100.0f;
+    data.accelY = combineBytes(raw1[2], raw1[3]) / 100.0f;
+    data.accelZ = combineBytes(raw1[4], raw1[5]) / 100.0f;
+
+    // Magnetometer
+    data.magX = combineBytes(raw1[6], raw1[7]) / 16.0f;
+    data.magY = combineBytes(raw1[8], raw1[9]) / 16.0f;
+    data.magZ = combineBytes(raw1[10], raw1[11]) / 16.0f;
+
+    // Gyroscope
+    data.gyroX = combineBytes(raw1[12], raw1[13]) / 16.0f;
+    data.gyroY = combineBytes(raw1[14], raw1[15]) / 16.0f;
+    data.gyroZ = combineBytes(raw1[16], raw1[17]) / 16.0f;
+
+    // Orientation
+    data.yaw = combineBytes(raw1[18], raw1[19]) / 16.0f;
+    data.roll = combineBytes(raw1[20], raw1[21]) / 16.0f;
+    data.pitch = combineBytes(raw1[22], raw1[23]) / 16.0f;
+
+    // Quaternion
+    data.quatW = combineBytes(raw2[0], raw2[1]) / 16384.0f;
+    data.quatX = combineBytes(raw2[2], raw2[3]) / 16384.0f;
+    data.quatY = combineBytes(raw2[4], raw2[5]) / 16384.0f;
+    data.quatZ = combineBytes(raw2[6], raw2[7]) / 16384.0f;
+
+    // Linear acceleration
+    data.linearAccelX = combineBytes(raw2[8], raw2[9]) / 100.0f;
+    data.linearAccelY = combineBytes(raw2[10], raw2[11]) / 100.0f;
+    data.linearAccelZ = combineBytes(raw2[12], raw2[13]) / 100.0f;
+
+    // Gravity
+    data.gravityX = combineBytes(raw2[14], raw2[15]) / 100.0f;
+    data.gravityY = combineBytes(raw2[16], raw2[17]) / 100.0f;
+    data.gravityZ = combineBytes(raw2[18], raw2[19]) / 100.0f;
+
+    // Temperature
+    data.temperature = (int8_t)raw2[20];
+
+    // Calibration
+    uint8_t calibration = raw2[21];
+
+    data.systemCal = (calibration >> 6) & 0x03;
+    data.gyroCal = (calibration >> 4) & 0x03;
+    data.accelCal = (calibration >> 2) & 0x03;
+    data.magCal = calibration & 0x03;
+
+    // Diagnostics
+    data.selfTest = raw2[22];
+    data.systemStatus = raw2[25];
+    data.systemError = raw2[26];
+
+    // Update original function parameters
+    pitch = data.pitch;
+    roll = data.roll;
+    yaw = data.yaw;
+    accel_x = data.accelX;
+    accel_y = data.accelY;
+    accel_z = data.accelZ;
+
+    // Successful measurement
+    data.valid = true;
+    data.timestamp = millis();
 }
